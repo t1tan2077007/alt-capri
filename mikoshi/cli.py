@@ -5,10 +5,11 @@ import os
 import sys
 
 import anthropic
+from dotenv import set_key
 
 from .assistente import Assistente
 from .colaboracao import colaborar, dialogar
-from .config import Config
+from .config import ARQUIVO_ENV, Config
 from .memoria import COMPARTILHADA, ArquivoJSON, Memoria
 from .personalidades import ALT, CAPRI
 
@@ -89,18 +90,67 @@ def _erro_api(e: Exception) -> str:
     return f"Erro inesperado: {e}"
 
 
+BOAS_VINDAS = f"""
+{NEGRITO}Capri & Alt{RESET}  {CINZA}(modelo {{modelo}}){RESET}
+
+Agora é só escrever a sua mensagem e apertar Enter. Quem responde é a assistente
+cujo nome aparece antes do ">". Alguns exemplos para começar:
+
+  {CINZA}Oi Capri, me ajuda a organizar minha semana?{RESET}
+  {CINZA}Lembra que eu prefiro respostas curtas.{RESET}
+  {CINZA}/alt{RESET}                          {CINZA}(passa a falar com a Alt){RESET}
+  {CINZA}/juntas quero aprender Python em 1 mês{RESET}   {CINZA}(as duas trabalham juntas){RESET}
+  {CINZA}/ajuda{RESET}                        {CINZA}(lista todos os comandos){RESET}
+  {CINZA}/sair{RESET}                         {CINZA}(fecha o programa){RESET}
+"""
+
+
+def _chave_valida(chave: str) -> bool:
+    chave = chave.strip()
+    return chave.startswith("sk-ant-") and "coloque" not in chave
+
+
+def _configurar_chave() -> bool:
+    """Primeira execução: pede a chave da API e guarda no arquivo .env."""
+    print(
+        f"""
+{NEGRITO}Bem-vindo! Falta só um passo: a chave da API.{RESET}
+
+A chave é o que permite à Capri e à Alt usarem a inteligência artificial.
+1. Abra https://console.anthropic.com e entre (ou crie uma conta).
+2. Em "Billing", adicione alguns dólares de crédito.
+3. Em "API Keys", clique em "Create Key" e copie a chave (começa com sk-ant-).
+4. Cole aqui embaixo (clique com o botão direito ou Ctrl+V) e aperte Enter.
+"""
+    )
+    while True:
+        try:
+            chave = input("Sua chave: ").strip().strip('"')
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return False
+        if _chave_valida(chave):
+            break
+        if not chave:
+            return False
+        print("  Essa chave não parece certa: ela deve começar com sk-ant-. Tente de novo (ou Enter vazio para sair).")
+
+    if not ARQUIVO_ENV.exists():
+        exemplo = ARQUIVO_ENV.with_name(".env.example")
+        ARQUIVO_ENV.write_text(exemplo.read_text(encoding="utf-8") if exemplo.exists() else "", encoding="utf-8")
+    set_key(str(ARQUIVO_ENV), "ANTHROPIC_API_KEY", chave, quote_mode="never")
+    os.environ["ANTHROPIC_API_KEY"] = chave
+    print("  Chave guardada no arquivo .env (fica só no seu computador). Não vou pedir de novo.\n")
+    return True
+
+
 def principal() -> None:
     if os.name == "nt":
         os.system("")  # ativa cores no terminal do Windows
 
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        print(
-            "Não encontrei a chave da API.\n"
-            "1. Copie o arquivo .env.example para .env\n"
-            "2. Coloque sua chave em ANTHROPIC_API_KEY=...\n"
-            "Veja o README para o passo a passo."
-        )
-        sys.exit(1)
+    if not _chave_valida(os.getenv("ANTHROPIC_API_KEY", "")):
+        if not _configurar_chave():
+            sys.exit(1)
 
     config = Config()
     memoria = Memoria(config.pasta_dados)
@@ -110,7 +160,7 @@ def principal() -> None:
     capri.colega, alt.colega = alt, capri
     ativa = capri
 
-    print(f"{NEGRITO}Capri & Alt{RESET}  ·  modelo {config.modelo}  ·  digite /ajuda para ver os comandos")
+    print(BOAS_VINDAS.format(modelo=config.modelo))
 
     while True:
         try:

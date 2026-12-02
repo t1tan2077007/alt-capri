@@ -20,67 +20,43 @@ Esta é a **v1, só por texto**, rodando no terminal do seu computador. A voz (f
 | As duas conversam entre si sobre um tema | `/conversar <tema>` |
 | Níveis de permissão (1 a 5) | `NIVEL_PERMISSAO` no `.env` |
 
-## Como rodar no seu computador
+## Como rodar no seu computador (jeito fácil)
 
-### 1. Instale o Python
+1. **Instale o Python** em <https://www.python.org/downloads/>. No Windows, na primeira tela do instalador, **marque "Add Python to PATH"** antes de clicar em Install.
+2. **Baixe o projeto**: nesta página do GitHub, clique no botão verde **Code > Download ZIP** e descompacte a pasta onde quiser.
+3. **Dê dois cliques em `iniciar.bat`** (Windows) ou em `iniciar.command` (Mac).
+   - Na primeira vez ele prepara tudo sozinho (1 ou 2 minutos).
+   - Depois ele pede a sua **chave da API** e explica como conseguir uma. Cole a chave e aperte Enter. Ela fica guardada só no seu computador, e não vai ser pedida de novo.
+4. Pronto: escreva sua mensagem e aperte Enter. Para abrir outro dia, é só dar dois cliques no `iniciar.bat` de novo.
 
-Precisa do Python 3.10 ou mais novo. Baixe em <https://www.python.org/downloads/>.
-No Windows, na instalação, **marque a opção "Add Python to PATH"**.
+> Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações > Executar assim mesmo**. Isso aparece com qualquer arquivo baixado da internet.
 
-Para conferir, abra o terminal (no Windows: tecla Windows, digite `cmd` ou `PowerShell`) e rode:
+### O que fazer depois que abrir
+
+A janela mostra o nome da assistente ativa antes do `>` (por exemplo `Capri >`). Escreva como se fosse um chat:
 
 ```
-python --version
+Capri > me ajuda a organizar minha semana?
+Capri > lembra que eu prefiro respostas curtas
+Capri > /alt
+Alt > qual a melhor forma de aprender Python?
+Alt > /juntas quero montar um plano para lançar um app
+Alt > /sair
 ```
 
-### 2. Baixe o projeto
-
-Com o [Git](https://git-scm.com/downloads) instalado:
+### Jeito manual (para quem já usa terminal)
 
 ```
 git clone https://github.com/t1tan2077007/alt-capri.git
 cd alt-capri
-```
-
-(Sem Git: no GitHub, botão verde **Code > Download ZIP**, descompacte e abra o terminal dentro da pasta.)
-
-### 3. Crie um ambiente e instale as dependências
-
-Windows:
-
-```
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate          (Mac/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
-```
-
-Mac / Linux:
-
-```
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 4. Coloque sua chave da API
-
-1. Crie uma conta em <https://console.anthropic.com> e adicione créditos em **Billing**.
-2. Em **API Keys**, clique em **Create Key** e copie a chave (começa com `sk-ant-`).
-3. Copie o arquivo `.env.example` para `.env`:
-   - Windows: `copy .env.example .env`
-   - Mac / Linux: `cp .env.example .env`
-4. Abra o `.env` num editor de texto (Bloco de Notas serve) e troque `sk-ant-coloque-sua-chave-aqui` pela sua chave.
-
-O `.env` fica só no seu computador: ele está no `.gitignore` e nunca vai para o GitHub.
-Não compartilhe essa chave com ninguém.
-
-### 5. Rode
-
-```
 python main.py
 ```
 
-Da próxima vez, basta abrir o terminal na pasta, ativar o ambiente (passo 3, linha `activate`) e rodar `python main.py`.
+A chave também pode ser colocada à mão: copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`.
+O `.env` está no `.gitignore` e nunca vai para o GitHub. Não compartilhe sua chave com ninguém.
 
 ## Configurações (arquivo `.env`)
 
@@ -112,6 +88,7 @@ Para economizar, use `ESFORCO=low`. Acompanhe o gasto em <https://console.anthro
 ## Estrutura do código
 
 ```
+iniciar.bat / .command     abre o programa com dois cliques
 main.py                    ponto de entrada
 mikoshi/
   personalidades.py        identidade, personalidade e estilo da Capri e da Alt (edite aqui!)

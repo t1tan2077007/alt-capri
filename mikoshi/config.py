@@ -5,7 +5,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
+RAIZ = Path(__file__).resolve().parent.parent
+ARQUIVO_ENV = RAIZ / ".env"
+
+load_dotenv(ARQUIVO_ENV)
 
 
 @dataclass
@@ -13,7 +16,7 @@ class Config:
     modelo: str = os.getenv("MODELO", "claude-opus-5-5")
     esforco: str = os.getenv("ESFORCO", "medium")
     nivel_permissao: int = int(os.getenv("NIVEL_PERMISSAO", "2"))
-    pasta_dados: Path = Path(os.getenv("PASTA_DADOS", "dados"))
+    pasta_dados: Path = RAIZ / os.getenv("PASTA_DADOS", "dados")
     max_tokens: int = 16000
     # Quantas trocas antigas de conversa são recarregadas ao abrir o programa.
     historico_recarregado: int = 20
